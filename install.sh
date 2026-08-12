@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-REPOSITORY="${SNOOPY_REPOSITORY:-leeguooooo/snoopy-family-wallpaper}"
+REPOSITORY="${SNOOPY_REPOSITORY:-leeguooooo/mac-snoopy-wallpaper}"
 RELEASE_TAG="${SNOOPY_RELEASE_TAG:-v1.0.0}"
 VIDEO_NAME="Snoopy-All-65-Scenes.mov"
 VIDEO_TITLE="Snoopy-All-65-Scenes"

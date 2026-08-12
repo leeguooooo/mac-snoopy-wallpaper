@@ -25,7 +25,7 @@ curl -fsSL https://raw.githubusercontent.com/leeguooooo/snoopy-family-wallpaper-
 
 - macOS 26 或更高版本。
 - 至少 14 GB 可用空间。
-- 一个已获 `leeguooooo/snoopy-family-wallpaper` 只读权限的 GitHub 账号。
+- 一个已获 `leeguooooo/mac-snoopy-wallpaper` 只读权限的 GitHub 账号。
 
 ## 安全与使用边界
 
