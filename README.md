@@ -19,6 +19,8 @@ curl -fsSL https://raw.githubusercontent.com/leeguooooo/snoopy-family-wallpaper-
 
 最后在“Phosphene — Video Wallpapers”中点击 `Snoopy-All-65-Scenes` 一次。
 
+如果首次安装提示壁纸扩展尚未生效，请退出登录 macOS、重新登录，再执行同一条命令。扩展检查发生在视频下载前，不会因此重复下载 6.45 GB。
+
 ## 要求
 
 - macOS 26 或更高版本。

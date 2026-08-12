@@ -58,8 +58,10 @@ sleep 3
 PHOSPHENE_EXTENSION="/Applications/Phosphene.app/Contents/Extensions/PhospheneExtension.appex"
 pluginkit -a "$PHOSPHENE_EXTENSION"
 pluginkit -e use -i glass.kagerou.phosphene.extension
+killall pkd >/dev/null 2>&1 || true
+sleep 3
 pluginkit -m -A -D -p com.apple.wallpaper | grep -q 'glass.kagerou.phosphene.extension' \
-  || fail "Phosphene 壁纸扩展注册失败。请退出登录 macOS 后重试。"
+  || fail "Phosphene 已安装，但壁纸扩展尚未持久生效。请退出登录 macOS、重新登录，再运行同一条安装命令。"
 
 LIBRARY_ROOT="$HOME/Library/Containers/glass.kagerou.phosphene.extension/Data/Documents/videos"
 mkdir -p "$LIBRARY_ROOT"
