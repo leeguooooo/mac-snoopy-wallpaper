@@ -53,7 +53,7 @@ fi
 codesign --verify --deep --strict "/Applications/Phosphene.app" >/dev/null 2>&1 \
   || fail "Phosphene 签名验证失败，请重新安装官方版本。"
 
-open -a Phosphene
+open -a Phosphene >/dev/null 2>&1 || true
 sleep 3
 PHOSPHENE_EXTENSION="/Applications/Phosphene.app/Contents/Extensions/PhospheneExtension.appex"
 pluginkit -a "$PHOSPHENE_EXTENSION"
@@ -70,8 +70,8 @@ while IFS= read -r existing_video; do
   if [[ "$(stat -f '%z' "$existing_video")" == "$EXPECTED_SIZE" ]] \
     && [[ "$(shasum -a 256 "$existing_video" | awk '{print $1}')" == "$EXPECTED_SHA256" ]]; then
     say "完整合集已经安装，无需重复下载。"
-    open -a Phosphene
-    open 'x-apple.systempreferences:com.apple.Wallpaper-Settings.extension'
+    open -a Phosphene >/dev/null 2>&1 || true
+    open 'x-apple.systempreferences:com.apple.Wallpaper-Settings.extension' >/dev/null 2>&1 || true
     exit 0
   fi
 done < <(find "$LIBRARY_ROOT" -maxdepth 2 -type f -name "$VIDEO_NAME" 2>/dev/null)
@@ -143,10 +143,10 @@ fi
 
 CREATED_ENTRY_DIR=""
 
-open -a Phosphene
+open -a Phosphene >/dev/null 2>&1 || true
 killall WallpaperAgent >/dev/null 2>&1 || true
 sleep 2
-open 'x-apple.systempreferences:com.apple.Wallpaper-Settings.extension'
+open 'x-apple.systempreferences:com.apple.Wallpaper-Settings.extension' >/dev/null 2>&1 || true
 
 say ""
 say "安装完成。"
