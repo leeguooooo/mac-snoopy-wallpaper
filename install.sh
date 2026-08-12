@@ -26,8 +26,20 @@ fail() {
 MACOS_MAJOR="$(sw_vers -productVersion | cut -d. -f1)"
 (( MACOS_MAJOR >= 26 )) || fail "Phosphene 需要 macOS 26 或更高版本。"
 
-command -v gh >/dev/null 2>&1 || fail "请先安装 GitHub CLI：https://cli.github.com/"
-gh auth status >/dev/null 2>&1 || fail "请先运行 gh auth login，并使用已获私有仓库权限的 GitHub 账号登录。"
+if ! command -v gh >/dev/null 2>&1; then
+  command -v brew >/dev/null 2>&1 \
+    || fail "未找到 Homebrew。请先从 https://brew.sh 安装。"
+  say "正在安装 GitHub CLI…"
+  brew install gh
+fi
+
+if ! gh auth status >/dev/null 2>&1; then
+  say "需要登录 GitHub。浏览器打开后，请使用已获家庭仓库权限的账号登录…"
+  gh auth login --hostname github.com --git-protocol https --web </dev/tty
+fi
+
+gh api "repos/$REPOSITORY" >/dev/null 2>&1 \
+  || fail "当前 GitHub 账号无权读取 $REPOSITORY。请让仓库管理员先添加协作者并接受邀请。"
 
 if [[ ! -d "/Applications/Phosphene.app" ]]; then
   if command -v brew >/dev/null 2>&1; then
@@ -40,6 +52,27 @@ fi
 
 codesign --verify --deep --strict "/Applications/Phosphene.app" >/dev/null 2>&1 \
   || fail "Phosphene 签名验证失败，请重新安装官方版本。"
+
+open -a Phosphene
+sleep 3
+PHOSPHENE_EXTENSION="/Applications/Phosphene.app/Contents/Extensions/PhospheneExtension.appex"
+pluginkit -a "$PHOSPHENE_EXTENSION"
+pluginkit -e use -i glass.kagerou.phosphene.extension
+pluginkit -m -A -D -p com.apple.wallpaper | grep -q 'glass.kagerou.phosphene.extension' \
+  || fail "Phosphene 壁纸扩展注册失败。请退出登录 macOS 后重试。"
+
+LIBRARY_ROOT="$HOME/Library/Containers/glass.kagerou.phosphene.extension/Data/Documents/videos"
+mkdir -p "$LIBRARY_ROOT"
+
+while IFS= read -r existing_video; do
+  if [[ "$(stat -f '%z' "$existing_video")" == "$EXPECTED_SIZE" ]] \
+    && [[ "$(shasum -a 256 "$existing_video" | awk '{print $1}')" == "$EXPECTED_SHA256" ]]; then
+    say "完整合集已经安装，无需重复下载。"
+    open -a Phosphene
+    open 'x-apple.systempreferences:com.apple.Wallpaper-Settings.extension'
+    exit 0
+  fi
+done < <(find "$LIBRARY_ROOT" -maxdepth 2 -type f -name "$VIDEO_NAME" 2>/dev/null)
 
 TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/snoopy-wallpaper.XXXXXX")"
 CREATED_ENTRY_DIR=""
@@ -83,19 +116,6 @@ ACTUAL_SIZE="$(stat -f '%z' "$ASSEMBLED_VIDEO")"
 ACTUAL_SHA256="$(shasum -a 256 "$ASSEMBLED_VIDEO" | awk '{print $1}')"
 [[ "$ACTUAL_SHA256" == "$EXPECTED_SHA256" ]] \
   || fail "最终视频 SHA-256 校验失败。"
-
-LIBRARY_ROOT="$HOME/Library/Containers/glass.kagerou.phosphene.extension/Data/Documents/videos"
-mkdir -p "$LIBRARY_ROOT"
-
-while IFS= read -r existing_video; do
-  if [[ "$(stat -f '%z' "$existing_video")" == "$EXPECTED_SIZE" ]] \
-    && [[ "$(shasum -a 256 "$existing_video" | awk '{print $1}')" == "$EXPECTED_SHA256" ]]; then
-    say "完整合集已经安装，无需重复复制。"
-    open -a Phosphene
-    open 'x-apple.systempreferences:com.apple.Wallpaper-Settings.extension'
-    exit 0
-  fi
-done < <(find "$LIBRARY_ROOT" -maxdepth 2 -type f -name "$VIDEO_NAME" 2>/dev/null)
 
 ENTRY_ID="$(uuidgen)"
 ENTRY_DIR="$LIBRARY_ROOT/$ENTRY_ID"
