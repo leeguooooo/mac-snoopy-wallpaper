@@ -7,7 +7,7 @@
 先让仓库管理员把你的 GitHub 账号加入私有仓库，然后在 Mac 的“终端”执行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/leeguooooo/snoopy-family-wallpaper-installer/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/leeguooooo/mac-snoopy-wallpaper-installer/main/install.sh | bash
 ```
 
 脚本会自动：
